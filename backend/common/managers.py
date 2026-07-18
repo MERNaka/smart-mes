@@ -1,20 +1,21 @@
 from django.db import models
 
+from .querysets import BaseQuerySet
 
-class BaseQuerySet(models.QuerySet):
+
+class BaseManager(models.Manager):
+
+    def get_queryset(self):
+        return BaseQuerySet(
+            self.model,
+            using=self._db
+        )
 
     def active(self):
-        return self.filter(
-            is_active=True,
-            is_deleted=False
-        )
+        return self.get_queryset().active()
 
     def deleted(self):
-        return self.filter(
-            is_deleted=True
-        )
+        return self.get_queryset().deleted()
 
     def inactive(self):
-        return self.filter(
-            is_active=False
-        )
+        return self.get_queryset().inactive()

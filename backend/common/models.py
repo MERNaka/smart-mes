@@ -1,21 +1,52 @@
+import uuid
+
+from django.conf import settings
 from django.db import models
 
-from .querysets import BaseQuerySet
+from .managers import BaseManager
 
 
-class BaseManager(models.Manager):
+class BaseModel(models.Model):
 
-    def get_queryset(self):
-        return BaseQuerySet(
-            self.model,
-            using=self._db
-        )
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
 
-    def active(self):
-        return self.get_queryset().active()
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
 
-    def deleted(self):
-        return self.get_queryset().deleted()
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
 
-    def inactive(self):
-        return self.get_queryset().inactive()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="%(class)s_created",
+    )
+
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="%(class)s_updated",
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    is_deleted = models.BooleanField(
+        default=False
+    )
+
+    objects = BaseManager()
+
+    class Meta:
+        abstract = True
